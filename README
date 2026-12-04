@@ -1,0 +1,17 @@
+strlib
+======
+strlib is a personal project just for experimentation and learning.
+I intend to at least attempt replicating most of the str*() functions with this string structure.
+
+strlib has implementations similar to the following functions:
+ - strlen() [implicit]
+ - strcmp()
+ - strpbrk()
+ - strcat()
+
+strlib's own functions:
+ - stringize() // turn cstring into strlib string
+ - take_slice() // return a specified portion of input
+ - strrtw() // remove trailing whitespace
+ - strrlw() // remove leading whitespace
+ -
