@@ -7,41 +7,62 @@ typedef struct {
   uint32_t len;
 } string;
 
-// INCLUDES THE NULL CHARACTER BC WE PEDANTIC LIKE THAT :fire:
 uint32_t c_strlen(char *str) {
-  int i = 0;
-  while (str[i] != '\0') {
-    i++;
-  }
+  uint32_t i = 0;
+  for (i = 0; str[i] != '\0'; i++)
+    ;
   return i;
 }
 
 // turn cstring into string
-string stringize(char *str) {
-  return (string){.data = str, .len = c_strlen(str)};
+string stringize(char *s) { return (string){.data = s, .len = c_strlen(s)}; }
+
+void print_str(string str) {
+  printf("len: %u ", str.len);
+  for (int i = 0; i < str.len; i++) {
+    putchar(str.data[i]);
+  }
 }
 
-// find substring inside string, return index to start of substring in main string
+// returns success if strings match
+int str_cmp(string s1, string s2) {
+  if (s1.len != s2.len) {
+    return EXIT_FAILURE;
+  }
+  for (int i = 0; i < s1.len; i++) {
+    if (s1.data[i] != s2.data[i])
+      return EXIT_FAILURE;
+  }
+  return EXIT_SUCCESS;
+}
+
+// returns string structure of slice of s from a to b
+string take_slice(string s, uint32_t a, uint32_t b) {
+  return (b > s.len) ? (string){.data = s.data + a, .len = s.len - a}
+                     : (string){.data = s.data + a, .len = b - a};
+}
+
+/* returns index in s.data in which sub is found and begins at.
+ * if sub is not found, it returns s.len + 1
+ * this isn't the best way to do this but i have yet to find a better method
+ */
 uint32_t str_pbrk(string s, string sub) {
-	int i = 0, k = 0;
-	for (i = 0; i <= s.len; i++) {
-		if (s.data[i] == sub.data[0]) {
-			for(int k = 0; k < sub.len; k++) {
-				if (s.data[i + k] != sub.data[k]) break;
-			}
-			return i;
-		}
-	}
-	return i;
+  int i = 0;
+  for (i = 0; i <= s.len; i++) {
+    if (str_cmp(take_slice(s, i, i + sub.len), sub) == EXIT_SUCCESS) {
+      return i;
+    }
+  }
+  return i;
 }
 
 // remove trailing whitespace
 string str_rtw(string str) {
-  if (str.len <= 0) // check for empty
+  if (str.len <=
+      0) // check for empty, < 0 shouldn't be possible but you never know
     return str;
 
-  int i = str.len - 1; // not including null char (if we have one, it don't
-                       // really matter i don't think)
+  int i = str.len;
   while (str.data[i] == ' ') {
     --i;
   }
@@ -61,18 +82,6 @@ string str_rlw(string str) {
                   .len = str.len - i};
 }
 
-// returns success if strings match
-int str_cmp(string s1, string s2) {
-  if (s1.len != s2.len) {
-    return EXIT_FAILURE;
-  }
-  for (int i = 0; i <= s1.len; i++) {
-    if (s1.data[i] != s2.data[i])
-      return EXIT_FAILURE;
-  }
-  return EXIT_SUCCESS;
-}
-
 /* concatenating s2 onto s1,
  * returning it, not modifying by reference
  */
@@ -90,14 +99,8 @@ string str_cat(string s1, string s2) {
   return (string){.data = data, .len = s1.len + s2.len};
 }
 
-void print_str(string str) {
-  for (int i = 0; i < str.len; i++) {
-    putchar(str.data[i]);
-  }
-}
-
 int main(int argc, char *argv[]) {
-  if (argc != 3)
+  /*if (argc != 3)
     return EXIT_FAILURE;
 
   for (int i = 0; i < argc; i++) {
@@ -135,18 +138,19 @@ int main(int argc, char *argv[]) {
   // concatenating two strings
   print_str(str_cat(stringize("this is "), stringize("my string.")));
 
-  putchar('\n');
+  putchar('\n');*/
 
   string bigstr = stringize("bigstringhere");
-  print_str(stringize("big string: "));
+  printf("big string:\n");
   print_str(bigstr);
   putchar('\n');
 
   string substr = stringize("string");
-  print_str(stringize("substring: "));
+  printf("substring:\n");
   print_str(substr);
   putchar('\n');
 
-	printf("substring result: %u", str_pbrk(bigstr, substr));
+  printf("substring result: %u", str_pbrk(bigstr, substr));
+
   return EXIT_SUCCESS;
 }
